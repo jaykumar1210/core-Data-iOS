@@ -46,50 +46,29 @@ class ViewController: UIViewController {
     }
     
     @IBAction func saveTapped(_ sender: Any) {
-        if nItem != nil{
-            editItem()
-        }else
-        {
-            newItem()
+        guard let item = entryItem.text, !item.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            let alert = UIAlertController(title: "Item required", message: "Enter an item name before saving.", preferredStyle: .alert)
+            alert.addAction(UIAlertAction(title: "OK", style: .default, handler: nil))
+            present(alert, animated: true, completion: nil)
+            return
         }
-        dismissVC()
+        let record = nItem ?? List(context: context)
+        record.item = item
+        record.note = entryNote.text
+        record.qty = entryQty.text
+        do {
+            try context.save()
+            dismissVC()
+        } catch {
+            context.rollback()
+            let alert = UIAlertController(title: "Save failed", message: error.localizedDescription, preferredStyle: .alert)
+            alert.addAction(UIAlertAction(title: "OK", style: .default, handler: nil))
+            present(alert, animated: true, completion: nil)
+        }
     }
-    
     func dismissVC()
     {
         navigationController?.popViewController(animated: true)
     }
     
-    func newItem()
-    {
-        let context = self.context
-        let ent = NSEntityDescription.entity(forEntityName: "List", in: context)
-        let nItem = List(entity: ent!, insertInto: context)
-        
-        nItem.item = entryItem.text
-        nItem.note = entryNote.text
-        nItem.qty = entryQty.text
-        
-        do{
-            try context.save()
-        }catch{
-            return
-        }
-        
-    }
-    
-    func editItem()
-    {
-        nItem!.item = entryItem.text
-        nItem!.note = entryNote.text
-        nItem!.qty = entryQty.text
-        
-        do{
-            try context.save()
-        }catch{
-            return
-        }
-
-    }
 }
-

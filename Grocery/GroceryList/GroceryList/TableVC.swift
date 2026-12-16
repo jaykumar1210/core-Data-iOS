@@ -68,7 +68,7 @@ func controllerDidChangeContent(_ controller: NSFetchedResultsController<NSFetch
     override func numberOfSections(in tableView: UITableView) -> Int {
         // #warning Incomplete implementation, return the number of sections
         let numberOfSections = frc.sections?.count
-        return numberOfSections!
+        return numberOfSections ?? 0
         
         
     }
@@ -76,21 +76,21 @@ func controllerDidChangeContent(_ controller: NSFetchedResultsController<NSFetch
     override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
         // #warning Incomplete implementation, return the number of rows
         let numberOfRowsInSection = frc.sections?[section].numberOfObjects
-        return numberOfRowsInSection!
+        return numberOfRowsInSection ?? 0
         
         
     }
 
     
     override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
-        let cell = tableView.dequeueReusableCell(withIdentifier: "cell", for: indexPath) as! UITableViewCell
+        let cell = tableView.dequeueReusableCell(withIdentifier: "cell", for: indexPath)
        
         let list = frc.object(at: indexPath)as! List
         // Configure the cell...
 
         cell.textLabel?.text = list.item
-        var note = list.note
-        var qty = list.qty
+        let note = list.note ?? ""
+        let qty = list.qty ?? ""
         
         cell.detailTextLabel?.text = "QTY: \(qty) - Notes: \(note)."
         
@@ -111,6 +111,7 @@ func controllerDidChangeContent(_ controller: NSFetchedResultsController<NSFetch
     // Override to support editing the table view.
     override func tableView(_ tableView: UITableView, commit editingStyle: UITableViewCellEditingStyle, forRowAt indexPath: IndexPath) {
 
+        guard editingStyle == .delete else { return }
         let managedObject : NSManagedObject = frc.object(at: indexPath) as! NSManagedObject
         context.delete(managedObject)
         do{
